@@ -1,0 +1,6 @@
+writeups/botsv4-incident-investigation/data/
+writeups/botsv4-incident-investigation/docs/
+writeups/botsv4-incident-investigation/spl/
+.DS_Store
+writeups/.DS_Store
+.gitignore
