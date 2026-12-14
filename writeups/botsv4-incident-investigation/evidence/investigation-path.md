@@ -48,6 +48,7 @@ All times UTC on 8–9 April 2026 (dataset time).
 - R3-15: Zeek reported up to 56 % capture loss.
 
 **Decisions:**
+
 - R4 (logging artefact) rejected: the write commands exist.
 - The pre-written access test (source outside the segment, ≤ 60 min before) is **not met as written**. The test was not changed silently; the next round looks for a hop that meets it, and otherwise records a dated deviation.
 - Missing Zeek records count as weak evidence from now on.

@@ -3,13 +3,13 @@
 
 | Control | Detail |
 |---|---|
-| Case reference | *[Assign]* |
+| Case reference | Portfolio training case (no reference assigned) |
 | Report version | 1.0 (public, redacted edition) |
 | Report date | 30 November 2026 |
-| Examiner | *[Name]*, *[role]*; see §4 |
+| Examiner | Joseph Wynn; see §4 |
 | Requesting party | Investigating officers (training scenario) |
 | Distribution | Public portfolio edition. Credentials are withheld (§5.4); a sealed edition holds the unredacted values. |
-| Nature of matter | Training scenario. All persons, accounts and events are fictional and belong to the "Ann's Rendezvous" network-forensics challenge. *Needs verification: cite challenge source.* |
+| Nature of matter | Training scenario. All persons, accounts and events are fictional and belong to the "Ann's Rendezvous" case study (§4.6) in Sherri Davidoff and Jonathan Ham, *Network Forensics: Tracking Hackers through Cyberspace* (Pearson, 2012). |
 
 **Conventions used in this report**
 
@@ -84,7 +84,7 @@ In practice, this means:
 
 ## 4. Examiner
 
-*[Name]*, *[role or status, e.g. student analyst]*. Relevant training: *[courses and certifications]*.
+Joseph Wynn. Background and other work: [joewynn.github.io](https://joewynn.github.io).
 
 This is a training examination, conducted and reported to professional standards for portfolio purposes.
 
@@ -102,7 +102,7 @@ This is a training examination, conducted and reported to professional standards
 | EX-04 | `rendezvous.eml` | Exported email with attachment | 282,853 B | `90049368e66b02b1c05853ff26e73b22bb50a58ef2830630cdd78d853860b1e9` | EX-01, IMF export |
 | EX-05 | `(1).eml` | Exported object containing only a line break (CRLF); no evidential content | 2 B | `7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6` | EX-01, IMF export |
 | EX-06 | `secretrendezvous.docx` | Attachment | 201 KB | `24601c174587be4ddfff0b9e6d598618c6abfcfadb16f7dd6dbd7a24aed6fec8` | EX-04 |
-| EX-07 | `word/media/image1.png` | Image embedded in the attachment | *Needs verification* | `7dc8b5a245a0ba9e7a456e718316c4fb0ab5ae59d34833f415a429a5b8a6b437` | EX-06 |
+| EX-07 | `word/media/image1.png` | Image embedded in the attachment | Not recorded | `7dc8b5a245a0ba9e7a456e718316c4fb0ab5ae59d34833f415a429a5b8a6b437` | EX-06 |
 | EX-08 | `docProps/core.xml` | Document metadata | — | `674e5bf07dfb37fc44a5320f1bc5cb174520ce15871512aa635dc505265626b5` | EX-06 |
 | EX-09 | `docProps/app.xml` | Document metadata | — | `610c1232fbac75730b7df5dee3edc645885be993d193a942b8706107a9b26491` | EX-06 |
 
@@ -124,7 +124,7 @@ This is a training examination, conducted and reported to professional standards
 | Check | Result |
 |---|---|
 | SHA-256 of EX-01 on receipt: `sha256sum` compared with `capinfos` | Values match |
-| SHA-256 of EX-01 after analysis | *Needs verification: re-hash and record* |
+| SHA-256 of EX-01 after analysis | Not performed. EX-01 was only read, never modified, but no post-analysis hash was taken to prove it |
 | Hash supplied by the acquiring party | None supplied (see §11, L-01) |
 
 ### 5.4 Handling of sensitive values
@@ -137,14 +137,16 @@ The account password recovered in F-04 to F-06 is withheld from this edition. So
 
 | Tool | Version | Purpose |
 |---|---|---|
-| SIFT Workstation (Ubuntu) | *Needs verification* | Analysis platform |
-| Wireshark / tshark | *Needs verification (`tshark -v`)* | Dissection, filtering, stream reconstruction, object export |
-| capinfos | *Needs verification* | Capture metadata and hashing |
-| ngrep | *Needs verification* | Searching packet content for patterns |
-| GNU coreutils (`sha256sum`, `base64`) | *Needs verification* | Hashing and decoding |
-| Mozilla Thunderbird | *Needs verification* | Rendering EX-04 and saving the attachment |
-| LibreOffice Writer | *Needs verification* | Rendering EX-06 |
-| unzip | *Needs verification* | Extracting the DOCX container |
+| SIFT Workstation (Ubuntu) | Not recorded | Analysis platform |
+| Wireshark / tshark | Not recorded | Dissection, filtering, stream reconstruction, object export |
+| capinfos | Not recorded | Capture metadata and hashing |
+| ngrep | Not recorded | Searching packet content for patterns |
+| GNU coreutils (`sha256sum`, `base64`) | Not recorded | Hashing and decoding |
+| Mozilla Thunderbird | Not recorded | Rendering EX-04 and saving the attachment |
+| LibreOffice Writer | Not recorded | Rendering EX-06 |
+| unzip | Not recorded | Extracting the DOCX container |
+
+Tool versions were not recorded at the time of analysis. The commands used are listed in Appendix B.
 
 ---
 
@@ -272,7 +274,7 @@ Message bodies are reproduced in full in Appendix D.
 - `Message-ID: <00bc01cc14c9$6fd1bc60$6b1ea8c0@annlaptop>`.
 - MIME type `multipart/mixed`, with the attachment `secretrendezvous.docx` (`application/octet-stream`, base64).
 - The body reads "Hi sweetheart! Bring your fake passport and a bathing suit. Address attached. love, Ann".
-- Server queue ID: *Needs verification (the end of stream 32 was not captured in the figure).*
+- Server queue ID: not captured (the end of stream 32 falls outside the figure).
 - *Figure 11.*
 
 ### 8.4 Mailbox activity
@@ -482,7 +484,7 @@ I confirm that:
 - I have set out the basis for each opinion and the alternatives I considered;
 - I have not omitted anything I am aware of that would affect my conclusions.
 
-Signed: *[Name]* Date: *[Date]*
+Signed: Joseph Wynn  Date: 30 November 2026
 
 ---
 
@@ -492,10 +494,10 @@ Signed: *[Name]* Date: *[Date]*
 
 | Date/time | Exhibit | Action | By | Hash verified |
 |---|---|---|---|---|
-| *[Date]* | EX-01 | Received from investigators | *[Name]* | SHA-256 recorded (§5.1) |
-| *[Date]* | EX-01 | Working copy created | *[Name]* | *Needs verification* |
-| *[Date]* | EX-02 to EX-09 | Derived from EX-01 or EX-06, then hashed | *[Name]* | Yes (§5.1) |
-| *[Date]* | EX-01 | Re-hashed after analysis | *[Name]* | *Needs verification* |
+| Not recorded | EX-01 | Received from investigators | Joseph Wynn | SHA-256 recorded (§5.1) |
+| Not recorded | EX-01 | Working copy created | Joseph Wynn | Not recorded |
+| Not recorded | EX-02 to EX-09 | Derived from EX-01 or EX-06, then hashed | Joseph Wynn | Yes (§5.1) |
+| Not recorded | EX-01 | Re-hash after analysis | Joseph Wynn | Not performed |
 
 ## Appendix B — Command Log
 
@@ -610,8 +612,8 @@ All figures are screenshots taken by the examiner from EX-01 or its derivatives.
 | 16 | `figs/6-extracted-image.png` | EX-07 map | — |
 | 17 | `figs/2-core-xml.png` | EX-08 | — |
 | 18 | `figs/2-app-xml.png` | EX-09 | — |
-| 19 | *Needs verification: file name* | HTTP request listing | — |
-| 20 | *Needs verification: file name* | DNS query listing | — |
+| 19 | `figs/6-http-traffic.png` | HTTP request listing | — |
+| 20 | `figs/6-dns-traffic.png` | DNS query listing | — |
 
 In `2-imap-username-password-login.png` and the password-comparison screenshot `6-imap-smtp-pwds-same.png`, the encoded and decoded password values are covered with solid REDACTED boxes.
 

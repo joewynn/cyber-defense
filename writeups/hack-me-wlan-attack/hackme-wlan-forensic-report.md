@@ -3,13 +3,13 @@
 
 | Control | Detail |
 |---|---|
-| Case reference | *[Assign]* |
+| Case reference | Portfolio training case (no reference assigned) |
 | Report version | 1.0 (public edition) |
 | Report date | 30 November 2026 |
-| Examiner | *[Name]*, *[role]*; see §4 |
+| Examiner | Joseph Wynn; see §4 |
 | Requesting party | Joe, system administrator, HackMe, Inc. (training scenario) |
-| Authority | The evidence owner gave written permission to inspect the capture "in any way needed". *Needs verification: retain the authorisation record.* |
-| Nature of matter | Training scenario. All persons, organisations, devices and events are fictional and belong to the "HackMe, Inc." network-forensics challenge. *Needs verification: cite challenge source.* |
+| Authority | The evidence owner gave written permission to inspect the capture "in any way needed" (scenario brief). |
+| Nature of matter | Training scenario. All persons, organisations, devices and events are fictional and belong to the "HackMe, Inc." case study (§6.7) in Sherri Davidoff and Jonathan Ham, *Network Forensics: Tracking Hackers through Cyberspace* (Pearson, 2012). |
 
 **Conventions used in this report**
 
@@ -88,7 +88,7 @@ Two characteristics of 802.11 evidence shape the analysis:
 
 ## 4. Examiner
 
-*[Name]*, *[role or status]*. Relevant training: *[courses and certifications]*.
+Joseph Wynn. Background and other work: [joewynn.github.io](https://joewynn.github.io).
 
 This is a training examination, conducted and reported to professional standards for portfolio purposes.
 
@@ -124,7 +124,7 @@ This is a training examination, conducted and reported to professional standards
 | Check | Result |
 |---|---|
 | SHA-256 on receipt: `sha256sum` compared with `capinfos` | Values match: `969f8220…7263b8b` |
-| SHA-256 after analysis | *Needs verification: re-hash and record* |
+| SHA-256 after analysis | Not performed. EX-01 was only read, never modified, but no post-analysis hash was taken to prove it |
 | Hash supplied by Joe | None (see §11, L-01) |
 
 ---
@@ -133,11 +133,13 @@ This is a training examination, conducted and reported to professional standards
 
 | Tool | Version | Purpose |
 |---|---|---|
-| Analysis platform | *Needs verification* | — |
-| tcpdump (BPF) | *Needs verification* | Byte-level frame filtering |
-| Wireshark / tshark | *Needs verification* | 802.11 dissection, field extraction, I/O graph |
-| capinfos | *Needs verification* | Capture metadata |
-| awk, sort, uniq, wc | *Needs verification* | Counting and aggregation |
+| Analysis platform | Not recorded | — |
+| tcpdump (BPF) | Not recorded | Byte-level frame filtering |
+| Wireshark / tshark | Not recorded | 802.11 dissection, field extraction, I/O graph |
+| capinfos | Not recorded | Capture metadata |
+| awk, sort, uniq, wc | Not recorded | Counting and aggregation |
+
+Tool versions were not recorded at the time of analysis. The commands used are listed in Appendix B.
 
 ---
 
@@ -188,7 +190,7 @@ This is a training examination, conducted and reported to professional standards
 
 **F-04 — Cipher not yet determined.**
 - The Protected flag shows a frame is encrypted but does not show which cipher (WEP, TKIP or CCMP).
-- The cipher has not yet been determined from the frame contents. *Needs verification:* check whether the Beacons contain an RSN information element, and inspect the WEP IV field and the Extended IV bit (`wlan.wep.iv`, `wlan.wep.key`).
+- The cipher was not determined in this analysis. The next step is to check whether the Beacons contain an RSN information element, and inspect the WEP IV field and the Extended IV bit (`wlan.wep.iv`, `wlan.wep.key`).
 
 ### 8.3 Stations
 
@@ -207,19 +209,19 @@ This is a training examination, conducted and reported to professional standards
 | Source → destination | Frames | Share |
 |---|---|---|
 | `1c:4b:d6:69:cd:07` → `ff:ff:ff:ff:ff:ff` (broadcast) | 42,816 | 72.2% |
-| Between `00:11:22:33:44:55` and `00:23:69:61:00:ce` | *Needs verification* | ~25% |
-| Between `de:ad:be:ef:13:37` and `00:23:69:61:00:ce` | *Needs verification* | ~2% |
+| Between `00:11:22:33:44:55` and `00:23:69:61:00:ce` | Not transcribed | ~25% (Figure 11) |
+| Between `de:ad:be:ef:13:37` and `00:23:69:61:00:ce` | Not transcribed | ~2% (Figure 11) |
 
 Every frame that `1c:4b:d6:69:cd:07` sent as a source went to the broadcast address. *Figures 9–12.*
 
 **F-07 — Address `00:23:69:61:00:ce`.**
 - It shares its first five bytes with the BSSID (`00:23:69:61:00:d0`) and differs only in the last byte.
 - It appears as a source and destination of data frames, but never as an AP (it is absent from F-02).
-- Its first three bytes (`00:23:69`) are the same manufacturer prefix as the BSSID. *Needs verification: record the registered vendor from an OUI lookup.*
+- Its first three bytes (`00:23:69`) are the same manufacturer prefix as the BSSID. The registered vendor was not looked up.
 
 **F-08 — Address bits.**
 - The first byte of `de:ad:be:ef:13:37` is `0xde` (binary `11011110`). The locally-administered bit is set, which means the address was assigned by software or by hand rather than by a manufacturer.
-- The first byte of `1c:4b:d6:69:cd:07` is `0x1c`, which is a manufacturer-assigned address. *Needs verification: record its vendor from an OUI lookup.*
+- The first byte of `1c:4b:d6:69:cd:07` is `0x1c`, which is a manufacturer-assigned address. Its vendor was not looked up.
 
 ### 8.4 Activity of station `1c:4b:d6:69:cd:07`
 
@@ -254,7 +256,7 @@ Each Association Request follows its Authentication by a few milliseconds. *Figu
 - Of those addressed to individual stations, about 100 times as many went to `1c:4b:d6:69:cd:07` as to Joe's station.
 - Broadcast management frames from the AP outnumber those it sent to Joe by more than 20 to 1.
 - The most frequent subtypes are 10 (Disassociation) and 12 (Deauthentication).
-- *Needs verification: record exact counts.* *Figures 18–20.*
+- Exact counts were not transcribed; see *Figures 18–20.*
 
 **F-13 — Disassociation frames to `1c:4b:d6:69:cd:07`.**
 - 12,076 frames (subtype 0x0a, W4), sent between 15:59:42.221489 and 16:00:47.611120, about 185 per second.
@@ -265,7 +267,7 @@ Each Association Request follows its Authentication by a few milliseconds. *Figu
 **F-14 — Deauthentication frames to broadcast.**
 - 2,454 frames (subtype 0x0c, W5), sent between 15:59:03.241923 and 16:00:57.672520, about 21 per second.
 - All 2,454 carry reason code `0x0007`, the same as in F-13 (Figure 35).
-- *Sequence numbers: Needs verification.*
+- Sequence numbers were not examined.
 - *Figures 22, 31.*
 
 ### 8.6 Activity of station `de:ad:be:ef:13:37`
@@ -340,7 +342,7 @@ Each Association Request follows its Authentication by a few milliseconds. *Figu
 
 **O-08 — The attack probably succeeded. Confidence: Moderate to High.**
 - *Basis:* F-15 and F-16 show 1,394 encrypted frames exchanged in both directions, over about two minutes, between `de:ad:be:ef:13:37` and the AP's management interface. An AP rejects WEP frames that fail its integrity check, so a sustained two-way exchange indicates the station held the correct key.
-- *Supporting detail:* `00:23:69:61:00:ce` sent unicast frames to `de:ad:be:ef:13:37` within 4.3 s of its association, before any unicast frame went the other way (F-16). This is consistent with the station first sending broadcast traffic, such as an ARP or DHCP request, and the AP side answering it. *Needs verification: list all destinations of data from `de:ad:be:ef:13:37` between 16:01:34 and 16:02:14.*
+- *Supporting detail:* `00:23:69:61:00:ce` sent unicast frames to `de:ad:be:ef:13:37` within 4.3 s of its association, before any unicast frame went the other way (F-16). This is consistent with the station first sending broadcast traffic, such as an ARP or DHCP request, and the AP side answering it. *Not yet done: list all destinations of data from `de:ad:be:ef:13:37` between 16:01:34 and 16:02:14.*
 - *Alternative considered:* replayed frames without the key. I consider this unlikely because the AP sent responses to it, not only received frames from it.
 - *Definitive test:* recover the key from EX-01 and decrypt the exchange (§12).
 
@@ -377,8 +379,8 @@ Each Association Request follows its Authentication by a few milliseconds. *Figu
 | L-03 | A single capture position, on one channel, for 6.9 minutes, with no radiotap header. | Activity on other channels, outside radio range or outside the time window is unknown. Signal strength cannot be used to tell transmitters apart (O-06). |
 | L-04 | *Resolved.* Times printed in UTC (`date -u`) match the times in the working notes, so the original output was already UTC. | None. |
 | L-05 | Management frames can be forged (§3). | F-12 to F-14 describe the address in each frame, not necessarily the transmitting device. |
-| L-06 | The data-frame filters cover subtype 0 only, so QoS data frames (subtype 8) are excluded. | Counts may slightly under-represent traffic. *Needs verification: re-run with `wlan.fc.type == 2`.* |
-| L-07 | Several counts and the cipher type are still to be recorded (marked *Needs verification*). | The affected findings are qualified accordingly. |
+| L-06 | The data-frame filters cover subtype 0 only, so QoS data frames (subtype 8) are excluded. | Counts may slightly under-represent traffic. Not yet re-run with `wlan.fc.type == 2`. |
+| L-07 | Several counts, two vendor lookups and the cipher type were not recorded; each affected finding says so. | The affected findings are qualified accordingly. |
 | L-08 | EX-01 is not in strict time order (§5.2). The working notes took window boundaries from file order (`head`/`tail`). | *Resolved.* All windows were re-derived from sorted timestamps (Appendix B.1). All agree with the working notes except the end of W6, corrected from 16:03:34 to 16:03:32.836868 (F-16). |
 
 ---
@@ -415,7 +417,7 @@ I confirm that:
 - I have set out the basis for each opinion and the alternatives I considered;
 - I have not omitted anything I am aware of that would affect my conclusions.
 
-Signed: *[Name]* Date: *[Date]*
+Signed: Joseph Wynn  Date: 30 November 2026
 
 ---
 
@@ -425,9 +427,9 @@ Signed: *[Name]* Date: *[Date]*
 
 | Date/time | Exhibit | Action | By | Hash verified |
 |---|---|---|---|---|
-| *[Date]* | EX-01 | Received from Joe, with authorisation to examine | *[Name]* | SHA-256 recorded; matches `capinfos` (§5.3) |
-| *[Date]* | EX-01 | Working copy created | *[Name]* | *Needs verification* |
-| *[Date]* | EX-01 | Re-hashed after analysis | *[Name]* | *Needs verification* |
+| Not recorded | EX-01 | Received from Joe, with authorisation to examine | Joseph Wynn | SHA-256 recorded; matches `capinfos` (§5.3) |
+| Not recorded | EX-01 | Working copy created | Joseph Wynn | Not recorded |
+| Not recorded | EX-01 | Re-hash after analysis | Joseph Wynn | Not performed |
 
 ## Appendix B — Command Log
 
@@ -573,7 +575,7 @@ tshark -r wlan.pcap -Y '(wlan.fc.type_subtype == 0x0c) && (wlan.bssid == 00:23:6
 
 ## Appendix E — Figures
 
-Figure file names are taken from the working notes. *Needs verification: renumber against the final `figs/` folder.*
+Figures 1–26 are published in `figs/`. Figures 27–35 (sorted-window and reason-code captures) are not published; the commands and results they show are given in Appendix B.1.
 
 | Fig | File | Shows |
 |---|---|---|
@@ -603,15 +605,15 @@ Figure file names are taken from the working notes. *Needs verification: renumbe
 | 24 | `figs/5-bssid-interface-send-stats.png` | `00:23:69:61:00:ce` destinations |
 | 25 | `figs/5-unknown-station-send-distribution.png` | `de:ad:be:ef:13:37` destinations |
 | 26 | `figs/5-strange-with-interface-start-end.png` | `de:ad:be:ef` ↔ `00:23:69:61:00:ce` window |
-| 27 | `figs/8-w1-1c4b-association-request-window.png` | W1 count and sorted window |
-| 28 | `figs/8-w2-1c4b-authentication-window.png` | W2 count and sorted window |
-| 29 | `figs/8-w3-1c4b-data-burst-window.png` | W3 count and sorted window |
-| 30 | `figs/8-w4-ap-disassociation-to-1c4b-window.png` (rename from `…-1cbc-…`) | W4 count and sorted window |
-| 31 | `figs/8-w5-ap-broadcast-deauth-window.png` | W5 count and sorted window |
-| 32 | `figs/8-w6-deadbeef-to-ap-interface-window.png` | W6 count and sorted window |
-| 33 | `figs/8-w7-ap-interface-to-deadbeef-window.png` | W7 count and sorted window |
-| 34 | `figs/8-w8-deadbeef-association-accepted.png` | W8 count and sorted window |
-| 35 | `figs/8-reason-codes.png` | R1 and R2 reason-code counts |
+| 27 | `figs/8-w1-1c4b-association-request-window.png` (not published) | W1 count and sorted window |
+| 28 | `figs/8-w2-1c4b-authentication-window.png` (not published) | W2 count and sorted window |
+| 29 | `figs/8-w3-1c4b-data-burst-window.png` (not published) | W3 count and sorted window |
+| 30 | `figs/8-w4-ap-disassociation-to-1c4b-window.png` (not published) | W4 count and sorted window |
+| 31 | `figs/8-w5-ap-broadcast-deauth-window.png` (not published) | W5 count and sorted window |
+| 32 | `figs/8-w6-deadbeef-to-ap-interface-window.png` (not published) | W6 count and sorted window |
+| 33 | `figs/8-w7-ap-interface-to-deadbeef-window.png` (not published) | W7 count and sorted window |
+| 34 | `figs/8-w8-deadbeef-association-accepted.png` (not published) | W8 count and sorted window |
+| 35 | `figs/8-reason-codes.png` (not published) | R1 and R2 reason-code counts |
 
 ## Appendix F — Glossary
 

@@ -50,7 +50,7 @@ After being released on bail, Ann Dercover disappeared. Investigators supplied a
 ## Timeline (UTC, 17 May 2011)
 
 | Time | Event |
-|---|---|
+| :--- | :--- |
 | 19:25 | Ann's inbox receives "heya" from `inter0pt1c@aol.com` |
 | 19:32:03 | Laptop joins the network as `ann-laptop` (`192.168.30.108`) |
 | 19:33:07 | Fake-passport request sent to `inter0pt1c@aol.com` |

@@ -74,3 +74,9 @@ writeups/
 - **Public editions.** Some cases publish their reasoning, results and excerpted logic, and keep the full report, complete query library and raw exports private. Withheld names in code appear as `REDACTED_INDEX`, `REDACTED_MODEL_*` and `REDACTED_LOOKUP_*`.
 - **Credentials** recovered during investigations are withheld or blurred.
 - **Third-party research** (for example vendor threat reports) is linked and cited, not reproduced.
+
+---
+
+## Licence
+
+Write-ups, reports and figures: [CC BY 4.0](LICENSE-CONTENT.md). Queries, configuration and scripts: [MIT](LICENSE). Third-party datasets, scenarios, research and software interfaces remain with their owners; see [LICENSE-CONTENT.md](LICENSE-CONTENT.md).
