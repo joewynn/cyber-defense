@@ -11,6 +11,7 @@ All times UTC on 8–9 April 2026 (dataset time).
 **Why first:** profiling before hunting avoids building conclusions on fields that are empty, mislabelled or misread.
 
 **Observed:**
+
 - D1: two data windows: a 24-hour "normal" day (20–21 March, 2,066,620 events) and a 4-hour incident window (8–9 April, 591,459 events).
 - D2: OT sensors (Zeek, Modbus, Dragos, mGuard, Suricata) exist only in the incident window; cloud and EDR sources only on the normal day.
 - D5: the XML-rendered Security log (14,454 events) has no extracted fields.
@@ -24,6 +25,7 @@ All times UTC on 8–9 April 2026 (dataset time).
 ## Round 2: What happened on the OT network?
 
 **Observed:**
+
 - OT1–OT2: one Modbus client, 192.168.2.201, talking to two PLCs. Function codes: 1,319 coil reads, 49 register writes, 40 coil writes.
 - OT3: 100 register-change events on PLC 192.168.1.197, all in one session, all 0 → 100.
 - OT4: the OT monitor raised 1,423 alerts in the window, almost all at severity 0.
@@ -37,6 +39,7 @@ All times UTC on 8–9 April 2026 (dataset time).
 ## Round 3: Was the write real, and who reached the writing host?
 
 **Observed:**
+
 - R3-1: the session to .197 runs read coils → write coils ×40 → read registers → write registers ×49 → read again. A verify-after-write pattern.
 - R3-3: the change log is written when a *read* returns new values; the writes themselves began at 02:10:44.
 - R3-4: nothing spoke Modbus before 01:11:45, although Zeek ran from 23:15.
@@ -54,6 +57,7 @@ All times UTC on 8–9 April 2026 (dataset time).
 ## Round 4: Who was controlling 192.168.2.201, and how did they prepare?
 
 **Observed:**
+
 - R4-1: 192.168.2.201 is **PCWORX**, an engineering workstation.
 - R4-2: a remote desktop session from **192.168.2.198** ran 23:46:13 → 02:17:52 (151.6 min), closing 41 s after the last write.
 - R4-7, R4-8: PCWORX downloaded a remote-HMI client from the HMI web server at 00:58:12 and ran it; a ~670 MB session followed.
@@ -63,6 +67,7 @@ All times UTC on 8–9 April 2026 (dataset time).
 - R4-17: endpoint network logging stops at 01:55:53, so the process that sent the writes can't be seen.
 
 **Decisions:**
+
 - Deviation D-1 recorded (see hypothesis matrix): the access test's intent ("another host controlled the write") is met; its two numeric thresholds encoded an assumption the data didn't support. Both readings are reported.
 - 192.168.2.198's origin is logged as a **coverage gap**, not a conclusion.
 
@@ -73,6 +78,7 @@ All times UTC on 8–9 April 2026 (dataset time).
 **Ground truth first:** the list of malicious entities and their first-malicious times was written from rounds 3–4 **before** any model was scored.
 
 **Observed:**
+
 - C-2, C-13: a mean + 3σ baseline on the normal day puts the byte threshold near 1.8 × 10¹¹ bytes per 10 minutes, unreachable because the feature has two peaks. Nothing fired.
 - C-5: on the normal day, the density model flags 12 windows at threshold 0.01, 8 at 0.005, 0 at 0.001.
 - C-6: on the incident window, the density model flags one host, 192.168.2.201, in the 01:10 window: the remote-HMI session.
@@ -87,6 +93,7 @@ All times UTC on 8–9 April 2026 (dataset time).
 ## Round 6: Does it work as a SOC would run it?
 
 **Observed (replay of the incident window through the scheduled searches):**
+
 - OPS-1: the write rule fires once: 89 writes, .2.201 → .197, risk 80.
 - OPS-2: the density model adds one risk event on .2.201 (01:10 window, risk 60), below the page threshold on its own.
 - OPS-3: the roll-up pages on .2.201: 140 points, 2 detections, 60.7 minutes apart.

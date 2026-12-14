@@ -180,14 +180,14 @@ The design ships with daily model-health checks and a monthly retrain that exclu
 
 ## Recommendations
 
-**For OT and plant owners**
+**For OT and plant owners**:
 
 - Keep an **approved-writer list** for each PLC under change control. An unapproved write should page, and adding a pair should require a change record.
 - **Check written values against engineering limits.** A setpoint outside its physical range should alarm on its own, whoever sent it. This is the control the 2026 refrigeration incidents most clearly call for.
 - **Monitor the conduits into the control network.** Remote desktop sessions into engineering workstations, especially long overnight ones, deserve the same scrutiny as external logins.
 - **Re-check the severity of "new communication" alerts.** A first-ever connection from an engineering host to a PLC, followed by writes, shouldn't stay informational.
 
-**For detection engineers and hunters**
+**For detection engineers and hunters**:
 
 - **Profile the distribution before choosing a threshold.** If a feature has more than one peak, a σ-based rule is blind by construction.
 - **Use ML for early, soft signals and rules for hard confirmation.** Join them per host in a risk roll-up instead of paging on either alone.
