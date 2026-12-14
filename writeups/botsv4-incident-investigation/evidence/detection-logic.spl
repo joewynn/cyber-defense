@@ -10,6 +10,10 @@ Public edition. Redacted placeholders:
   REDACTED_LOOKUP_ALLOWLIST   approved Modbus client -> PLC pairs (change-controlled)
   REDACTED_LOOKUP_RISK        risk-event store used by the roll-up
 
+Known issues: these searches are as run in the lab. Planned, untested refinements
+(no double-counting of risk on scheduled runs, staggered schedules, a tidy risk store)
+are listed under "Known issues and planned refinements" in ../research-post.md.
+
 Not included: data profiling, triage searches, threshold sweep, command-line model,
 evaluation harness, unit-test suite, maintenance and refit searches.
 Windows: W1 (training, normal day) = 2026-03-20 08:00 to 03-21 08:00 UTC

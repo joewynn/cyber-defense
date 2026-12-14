@@ -11,6 +11,7 @@ Supporting evidence for the [research post](../research-post.md). The post expla
 | [decision-log.md](decision-log.md) | Every significant choice (scope, data, threshold, deployment) with the options considered and whether it was made before seeing results, including one gap, recorded as a gap |
 | [timeline.md](timeline.md) | The intrusion minute by minute, mapped to ATT&CK and ATT&CK for ICS |
 | [detection-logic.spl](detection-logic.spl) | Excerpted SPL: feature engineering, the 3σ baseline, the density models, the three deployed searches and the analyst drilldown |
+| [unit-tests.spl](unit-tests.spl) | The 28 in-Splunk unit tests themselves: synthetic fixtures, must-fire and must-not-fire cases, and a completeness check |
 | [test-cases.md](test-cases.md) | 28 in-Splunk unit tests (including must-not-fire cases), the replay validation of the OT detections, and the testing gaps |
 | [results.md](results.md) | The measured numbers behind every claim in the post |
 | [model-card.md](model-card.md) | Purpose, training data, threshold, evaluation, failure modes and retraining of the deployed model and rule |
@@ -38,7 +39,7 @@ Index names and some interface details are redacted in the images.
 This is a public edition. The following are kept private:
 
 - the full investigation report;
-- the complete SPL library (profiling, triage, evaluation, the unit-test suite, maintenance and refit searches) and the saved-search configuration;
+- the complete SPL library (profiling, triage, evaluation, maintenance and refit searches) and the saved-search configuration;
 - the raw query exports;
 - the index name and the names of models and lookups in the Splunk instance.
 

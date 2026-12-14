@@ -2,7 +2,7 @@
 
 *Joseph Wynn · December 2026 · Threat research and detection engineering · about 12 minutes to read*
 
-> **About this analysis.** This research uses Splunk's BOTSv4 dataset, a simulated brewery and plant network. The network, hosts, Modbus traffic and timeline are real dataset content. The cold-storage framing in the background section is fiction and is labelled as such. Indicators below are dataset values, not live infrastructure. The queries, index name and model objects are withheld; the reasoning, the decisions and the measured results are all here, and the supporting artifacts are in the [evidence notebook](evidence/README.md).
+> **About this analysis.** This research uses Splunk's BOTSv4 dataset, a simulated brewery and plant network. The network, hosts, Modbus traffic and timeline are real dataset content. The cold-storage framing in the background section is fiction and is labelled as such. Indicators below are dataset values, not live infrastructure. Most queries, the index name and the model objects are withheld; the reasoning, the decisions and the measured results are all here, and the supporting artifacts are in the [evidence notebook](evidence/README.md).
 
 ---
 
@@ -10,7 +10,7 @@
 
 - An engineering workstation sent **89 Modbus write commands** overnight and changed **100 PLC registers from 0 to 100** in one session. The writes were driven through a **151-minute remote desktop session** from another internal host that stayed open until 41 seconds after the last write.
 - A **density-based anomaly model**, trained on a separate normal day, flagged the controlling session about **40 minutes before the first write**. A conventional mean + 3σ baseline on the same features saw nothing, because the traffic it measures has two peaks, not one.
-- A simple rule for unapproved Modbus writes caught the attack **at impact**. Combined in a risk roll-up, the early model signal and the rule produced **one page, two corroborating signals and no false alerts** in the incident window.
+- A simple rule for unapproved Modbus writes caught the attack **at impact**. Combined in a risk roll-up, the early model signal and the rule produced **one page, two corroborating signals and no false alerts** when the incident window was replayed. Known issues with running the same design on a live schedule, and the planned fixes, are listed near the end.
 - The dataset's OT network monitor recorded the new connection to the PLC only as informational, and the network IDS alerted on other hosts. **Nothing as deployed would have woken anyone.**
 
 ---
@@ -43,19 +43,19 @@ The first question was whether the register change was an actual write or a logg
 
 The Modbus conversation log settled it. In one session, the workstation at 192.168.2.201:
 
-1. read the PLC's coils,
-2. wrote them 40 times (02:10:44–02:12:52),
-3. read the holding registers,
-4. wrote them 49 times (02:14:32–02:17:11),
-5. read them back.
+1. read the PLC's coils (Modbus function code 01, Read Coils),
+2. wrote them 40 times (FC 15, Write Multiple Coils; 02:10:44–02:12:52),
+3. read the holding registers (FC 03, Read Holding Registers),
+4. wrote them 49 times (FC 16, Write Multiple Registers; 02:14:32–02:17:11),
+5. read them back (FC 03).
 
-The read-back at 02:14:45 showed registers 1–100 all changed from 0 to 100. A separate count confirmed 100 *distinct* registers. An early summary had over-read this figure from a capped field count; it was corrected and logged as such.
+The read-back at 02:14:45 showed registers 1–100 all changed from 0 to 100. A separate count confirmed 100 *distinct* registers. Each FC 16 command can set a block of consecutive registers, so 49 commands can change 100 registers; the change log records the net result, not which command set which register. An early summary had over-read this figure from a capped field count; it was corrected and logged as such.
 
 The read-write-verify pattern is what a person or tool does when checking that a change took effect. It doesn't look like an automation fault.
 
 ### 2. Who was driving the writing host?
 
-192.168.2.201 was the only Modbus client in the window, and Windows telemetry identified it as **PCWORX**, an engineering workstation. Engineering workstations write to PLCs legitimately, so the identity of the sender explained nothing on its own. The better question was **whether someone else was controlling it**.
+192.168.2.201 was the only Modbus client in the window, and Windows telemetry identified it as **PCWORX**, an engineering workstation. The plant's host names match vendor engineering software: PCWORX matches Phoenix Contact's PC Worx PLC programming environment, consistent with the Phoenix Contact mGuard firewall whose logs are in the same dataset, while other hosts are named UNITYPRO and VIJEO (Schneider Electric's Modicon programming software, now EcoStruxure Control Expert, and its Vijeo Designer HMI software) and SIEMENS_TIA_PORTAL_EWS (Siemens TIA Portal). That points to a multi-vendor plant with dedicated engineering workstations; it is an inference from host names, not something the logs establish. Engineering workstations write to PLCs legitimately, so the identity of the sender explained nothing on its own. The better question was **whether someone else was controlling it**.
 
 Remote sessions *into* PCWORX answered that. A remote desktop session from **192.168.2.198** opened at 23:46:13 and stayed open for 151.6 minutes, closing at 02:17:52: **41 seconds after the last write** and 27 seconds after the last read.
 
@@ -153,7 +153,7 @@ Two of the four approaches failed, and I kept them in the write-up because both 
 - The write rule **adds more risk and pages**.
 - A **risk roll-up** pages when one host crosses a risk threshold or collects two different detections within 24 hours.
 
-On the incident, the roll-up gave **one page on PCWORX with 140 risk points from two detections, 60.7 minutes apart**, and no false alerts. On the data, the model's flag sits 60.7 minutes before the first write. Allowing for flow-end stamping and the search schedule, about **40 minutes** of that is usable warning.
+On the incident, the roll-up gave **one page on PCWORX with 140 risk points from two detections, 60.7 minutes apart** (80 from the write rule plus 60 from the density model, against a 100-point threshold), and no false alerts. These results come from replaying the incident window through each search once. On its live 5-minute schedule the write rule would have scored twice, because the writes span two search windows; see *Known issues and planned refinements*. On the data, the model's flag sits 60.7 minutes before the first write. Allowing for flow-end stamping and the search schedule, about **40 minutes** of that is usable warning.
 
 The design ships with daily model-health checks and a monthly retrain that excludes confirmed-malicious hosts. The triage rules used during the investigation are covered by 28 in-Splunk unit tests, including must-not-fire cases. The OT detections were validated by replaying the incident window; a unit test for the write rule is the next step.
 
@@ -163,6 +163,7 @@ The design ships with daily model-health checks and a monthly retrain that exclu
 - **A quiet attacker stays under the model.** It sees volume and fan-out. An operator who avoids large transfers and broad scanning won't stand out.
 - **The origin was invisible to every method.** 192.168.2.198 produced only remote desktop traffic and no host telemetry. An analyst query found it; no detection did.
 - **Long sessions surface late.** Because flows are stamped at the end, a session still open at impact time would be flagged too late to help.
+- **One baseline for every host.** The density model was fitted across all hosts together, because one training day gives too few windows per host. In a real plant, busy servers and scanners stretch what counts as normal, which can hide a quiet engineering workstation or flag the scanner every window.
 
 ---
 
@@ -225,6 +226,21 @@ These are BOTSv4 values, shared so the analysis can be followed. They are not li
 
 ---
 
+## Known issues and planned refinements
+
+A review of the operational design found issues that the single replay did not exercise. They are listed here as planned work. **None of these changes has been tested yet**, because the lab environment is no longer available; the searches in the evidence notebook are as they were run.
+
+| Issue | Effect | Planned refinement |
+| :--- | :--- | :--- |
+| Throttling suppresses the write rule's page, not its risk entry | On a live schedule, writes spanning two 5-minute windows add 80 points twice, so the roll-up could page on the rule alone | Take the highest score per detection and host before summing, so the roll-up counts distinct detections rather than repeats |
+| The write rule and the density model can append to the same lookup in the same minute | Concurrent writes to a flat-file lookup can drop rows | Offset the density model's schedule by two minutes; in production, write risk to Enterprise Security's risk index instead of a lookup |
+| Working fields reach the risk store | The store can collect columns it doesn't need | Keep only time, entity, score, detection and description before writing |
+| One density baseline for all hosts | Noisy hosts can mask quiet engineering workstations | Fit per zone or asset class once several weeks of history exist |
+| The monthly refit excludes malicious hosts by hard-coded address | Not reusable beyond this incident | Read the exclusions from a lookup of confirmed-malicious hosts |
+| The write rule has no unit test | A change to its logic could go unnoticed | Add fixtures for an approved pair (must not fire), an unapproved pair (must fire) and a read-only session (must not fire) |
+| Search run times were not measured | Production cost of the scheduled searches is unknown | Measure run time and search-head load for each search before scheduling |
+| Investigation steps are run by hand | Slower triage | A SOAR playbook that attaches the look-up steps (scope, register changes, remote sessions, 24-hour risk) to each page, with containment kept as a decision made with the plant |
+
 ## Methodology and limitations
 
 - **One incident, short windows.** The precision and recall figures describe this case, not a rate.
@@ -234,7 +250,7 @@ These are BOTSv4 values, shared so the analysis can be followed. They are not li
 - **Evidence gaps:** the process that sent the writes isn't visible (endpoint network logging ends before the writes), and the origin of 192.168.2.198 lies outside sensor coverage.
 - **Analytic method:** Analysis of Competing Hypotheses with pre-registered verdict rules, a dated deviation record, and a findings log that separates observations from inferences.
 
-The full SPL library, saved searches, unit-test suite and query exports are withheld from this public edition. The [evidence notebook](evidence/README.md) contains the hypothesis matrix, investigation path, decision log, timeline, excerpted detection logic, test cases, results, model card and screenshots, with withheld names marked `REDACTED_…`.
+The full SPL library, saved searches and query exports are withheld from this public edition. The [evidence notebook](evidence/README.md) contains the hypothesis matrix, investigation path, decision log, timeline, excerpted detection logic, the unit-test suite, test cases, results, model card and screenshots, with withheld names marked `REDACTED_…`.
 
 ---
 
@@ -243,6 +259,8 @@ The full SPL library, saved searches, unit-test suite and query exports are with
 - BleepingComputer, [Cyberattack shuts down refrigerators at French supermarkets](https://www.bleepingcomputer.com/news/security/cyberattack-shuts-down-refrigerators-at-french-supermarkets/) (12 Oct 2026)
 - BleepingComputer, [Hackers disrupt refrigeration systems at European supermarkets](https://www.bleepingcomputer.com/news/security/hackers-disrupt-refrigeration-systems-at-european-supermarkets/) (2 Nov 2026)
 - BleepingComputer, [FBI, CISA warn of cyberattacks targeting refrigeration systems](https://bleepingcomputer.com/news/security/fbi-cisa-warn-of-cyberattacks-targeting-refrigeration-systems)
-- SecurityWeek, [controller coverage](https://www.securityweek.com/topics/controller/) (Oct–Nov 2026)
+- SecurityWeek, [Supermarket Refrigeration Attack Widens to Copeland, Dixell Controllers](https://www.securityweek.com/supermarket-refrigeration-attack-widens-to-copeland-dixell-controllers/) (October 2026)
+- Phoenix Contact, [PC WORX programming software](https://www.phoenixcontact.com/us/products/2985385)
+- Schneider Electric, [EcoStruxure Control Expert (formerly Unity Pro) and Vijeo Designer](https://www.se.com/au/en/work/software/)
 - MITRE, [ATT&CK for ICS](https://attack.mitre.org/matrices/ics/)
 - ISA/IEC 62443, zones and conduits model for industrial network segmentation

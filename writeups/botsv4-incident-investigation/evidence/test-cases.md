@@ -4,6 +4,8 @@ Two kinds of testing were used: in-Splunk unit tests for the rule logic used dur
 
 ## 1. In-Splunk unit tests (28 tests, all passing)
 
+The full suite is published as [unit-tests.spl](unit-tests.spl).
+
 Each test builds sample events with `makeresults`, runs the same logic as the production search, and compares the result with the expected value. A single combined search returns rows **only** when a test fails, or when fewer than 28 results come back (so a test that silently returns nothing also counts as a failure). It is scheduled daily as an alert on "results > 0", giving CI-style protection inside Splunk.
 
 ### T1: process rules (16 cases, must fire and must not fire)
