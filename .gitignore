@@ -4,3 +4,6 @@ writeups/botsv4-incident-investigation/spl/
 .DS_Store
 writeups/.DS_Store
 .gitignore
+# BOTSv4: full report and unredacted model card stay private; public edition = research-post.md + evidence/
+writeups/botsv4-incident-investigation/README.md
+writeups/botsv4-incident-investigation/model_card.md

@@ -1,0 +1,105 @@
+``` ===========================================================================
+detection-logic.spl: excerpt of the detection logic behind the BOTSv4 research post.
+
+Public edition. Redacted placeholders:
+  REDACTED_INDEX              the index holding the dataset
+  REDACTED_MODEL_DSTIPS       MLTK DensityFunction model: distinct destination IPs
+  REDACTED_MODEL_DSTPORTS     MLTK DensityFunction model: distinct destination ports
+  REDACTED_MODEL_BYTES        MLTK DensityFunction model: ln(1 + bytes from server)
+  REDACTED_LOOKUP_W1_STATS    per-feature mean/stdev learned on the normal day
+  REDACTED_LOOKUP_ALLOWLIST   approved Modbus client -> PLC pairs (change-controlled)
+  REDACTED_LOOKUP_RISK        risk-event store used by the roll-up
+
+Not included: data profiling, triage searches, threshold sweep, command-line model,
+evaluation harness, unit-test suite, maintenance and refit searches.
+Windows: W1 (training, normal day) = 2026-03-20 08:00 to 03-21 08:00 UTC
+         W2 (test, incident)       = 2026-04-08 23:00 to 04-09 03:00 UTC
+=========================================================================== ```
+
+``` 1. Features: one row per internal source per 10 minutes, from Splunk Stream.
+   Note: Stream's bytes_out counts bytes sent BY THE SERVER, i.e. received by src_ip
+   (verified against Zeek). Hence the name bytes_from_server. ```
+index=REDACTED_INDEX sourcetype="stream:tcp"
+| where cidrmatch("10.0.0.0/8", src_ip) OR cidrmatch("172.16.0.0/12", src_ip)
+     OR cidrmatch("192.168.0.0/16", src_ip) OR cidrmatch("169.254.0.0/16", src_ip)
+| bin _time span=10m
+| stats count as flows dc(dest_ip) as dst_ips dc(dest_port) as dst_ports
+        sum(bytes_out) as bytes_from_server by _time src_ip
+| fillnull value=0 bytes_from_server
+| eval log_bytes=round(ln(bytes_from_server+1), 3)
+
+``` 2. Baseline (B2): mean + 3 sigma learned on W1. Kept for comparison, not deployed:
+   the byte feature is bimodal, so the threshold (~1.8e11 bytes / 10 min) is unreachable. ```
+| eval why=mvappend(
+    if(dst_ips   > m_ips   + 3*s_ips,   "dst_ips=".dst_ips, null()),
+    if(dst_ports > m_ports + 3*s_ports, "dst_ports=".dst_ports, null()),
+    if(log_bytes > m_bytes + 3*s_bytes, "bytes=".bytes_from_server, null()))
+
+``` 3. ML (M1): one DensityFunction model per feature, trained on W1 only, threshold 0.005
+   (chosen on W1: 12 / 8 / 0 flagged windows per day at 0.01 / 0.005 / 0.001). ```
+| fit DensityFunction dst_ips   threshold=0.005 into REDACTED_MODEL_DSTIPS
+| fit DensityFunction dst_ports threshold=0.005 into REDACTED_MODEL_DSTPORTS
+| fit DensityFunction log_bytes threshold=0.005 into REDACTED_MODEL_BYTES
+
+``` ----------------------------------------------------------------- deployed searches ```
+
+``` OT-B1. Unauthorised Modbus write. PAGES. Risk 80 on the client.
+   Schedule */5, window -10m@m to -5m@m (allows for Zeek log delay).
+   Throttled per client+PLC for 60 min. ATT&CK for ICS T0855, T0836. ```
+index=REDACTED_INDEX sourcetype="bro:modbus:json" func="WRITE_*"
+| rename "id.orig_h" as client, "id.resp_h" as plc
+| lookup REDACTED_LOOKUP_ALLOWLIST client plc OUTPUT approved_by
+| where isnull(approved_by)
+| stats count as writes min(_time) as first_epoch max(_time) as last_epoch
+        values(func) as funcs dc(uid) as sessions by client plc
+| eval _time=first_epoch, risk_object=client, risk_score=80,
+       detection="OT-B1 unauthorised Modbus write"
+| outputlookup append=true REDACTED_LOOKUP_RISK
+
+``` OT-M1. Unusual network behaviour (density model). RISK ONLY, never pages alone.
+   Schedule */10, window -20m@m to -10m@m. Upper tail only (value above the W1 mean).
+   OT segments score 60, everything else 30. ```
+index=REDACTED_INDEX sourcetype="stream:tcp"
+| where cidrmatch("10.0.0.0/8", src_ip) OR cidrmatch("172.16.0.0/12", src_ip)
+     OR cidrmatch("192.168.0.0/16", src_ip) OR cidrmatch("169.254.0.0/16", src_ip)
+| bin _time span=10m
+| stats dc(dest_ip) as dst_ips dc(dest_port) as dst_ports
+        sum(bytes_out) as bytes_from_server by _time src_ip
+| fillnull value=0 bytes_from_server
+| eval log_bytes=round(ln(bytes_from_server+1), 3)
+| append [| inputlookup REDACTED_LOOKUP_W1_STATS]
+| eventstats max(m_ips) as m_ips max(m_ports) as m_ports max(m_bytes) as m_bytes
+| where isnotnull(src_ip)
+| apply REDACTED_MODEL_DSTIPS   threshold=0.005 | rename "IsOutlier(dst_ips)"   as o1
+| apply REDACTED_MODEL_DSTPORTS threshold=0.005 | rename "IsOutlier(dst_ports)" as o2
+| apply REDACTED_MODEL_BYTES    threshold=0.005 | rename "IsOutlier(log_bytes)" as o3
+| eval why=mvappend(
+    if(o1=1 AND dst_ips>m_ips,     "dst_ips=".dst_ips, null()),
+    if(o2=1 AND dst_ports>m_ports, "dst_ports=".dst_ports, null()),
+    if(o3=1 AND log_bytes>m_bytes, "bytes_from_server=".bytes_from_server, null()))
+| where isnotnull(why)
+| eval risk_object=src_ip, detection="OT-M1 unusual network behaviour (density model)",
+       risk_score=if(cidrmatch("192.168.1.0/24", src_ip) OR cidrmatch("192.168.2.0/24", src_ip), 60, 30)
+| outputlookup append=true REDACTED_LOOKUP_RISK
+
+``` OT-RBA. Risk roll-up. PAGES when one host reaches >= 100 points
+   or 2+ different detections within 24 h. Schedule every 15 min. ```
+| inputlookup REDACTED_LOOKUP_RISK
+| where tonumber(_time) >= relative_time(now(), "-24h")
+| stats sum(risk_score) as total_risk dc(detection) as detections
+        values(detection) as detection_list min(_time) as first_risk max(_time) as last_risk
+        by risk_object
+| where total_risk>=100 OR detections>=2
+| eval minutes_between=round((last_risk-first_risk)/60, 1)
+
+``` D1. Analyst drilldown: "who is controlling this host?"
+   Remote-access sessions INTO the alerting host, with duration.
+   On the replay this is the query that surfaced 192.168.2.198, which no detection found. ```
+index=REDACTED_INDEX sourcetype="bro:conn:json" id.resp_h="$risk_object$"
+    id.resp_p IN (22, 445, 3389, 5900, 5985, 5986)
+| rename "id.orig_h" as from, "id.resp_p" as port
+| eval minutes=round(coalesce(duration, 0)/60, 1)
+| where minutes>=1
+| eval start=strftime(_time, "%F %T"), end=strftime(_time + coalesce(duration, 0), "%F %T")
+| table start end minutes from port conn_state resp_bytes
+| sort start
