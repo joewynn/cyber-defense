@@ -588,7 +588,7 @@ Quoted-printable soft line breaks have been removed. Original spelling is preser
 
 ## Appendix F — Figures
 
-All figures are screenshots taken by the examiner from EX-01 or its derivatives. In the public edition, credentials are blurred.
+All figures are screenshots taken by the examiner from EX-01 or its derivatives. In the public edition, credentials are blurred or covered with a solid REDACTED box.
 
 | Fig | File | Shows | Redaction |
 |---|---|---|---|
@@ -600,9 +600,9 @@ All figures are screenshots taken by the examiner from EX-01 or its derivatives.
 | 6 | `figs/3-imap-frames-authenticate.png` | IMAP LOGIN frames | Password blurred |
 | 7 | `figs/6-checking-for-other-correspondence.png` | Contact sweep, frame 1681 | — |
 | 8 | `figs/5-streams-of-imaps-progress.png` | IMAP session commands | Password blurred |
-| 9 | `figs/5-tcp-stream-25-need-favor.png` | Stream 25 | **Blur the base64 password line before publishing** |
-| 10 | `figs/5-tcp-stream-30-lunch.png` | Stream 30 | **Blur the base64 password line before publishing** |
-| 11 | `figs/5-tcp-stream-32-rendezvous.png` | Stream 32 | **Blur the base64 password line before publishing** |
+| 9 | `figs/5-tcp-stream-25-need-favor.png` | Stream 25 | Base64 password covered (REDACTED box) |
+| 10 | `figs/5-tcp-stream-30-lunch.png` | Stream 30 | Base64 password covered (REDACTED box) |
+| 11 | `figs/5-tcp-stream-32-rendezvous.png` | Stream 32 | Base64 password covered (REDACTED box) |
 | 12 | `figs/5-list-of-emails.png` | Exported objects | — |
 | 13 | `figs/6-email-extract-attachment.png` | Attachment in Thunderbird | — |
 | 14 | `figs/6-email-attachment-read.png` | Attachment in LibreOffice | — |
@@ -613,7 +613,7 @@ All figures are screenshots taken by the examiner from EX-01 or its derivatives.
 | 19 | *Needs verification: file name* | HTTP request listing | — |
 | 20 | *Needs verification: file name* | DNS query listing | — |
 
-Do not publish the password-comparison screenshot, which shows the password in clear, or `2-imap-username-password-login.png` unless both are fully redacted.
+In `2-imap-username-password-login.png` and the password-comparison screenshot `6-imap-smtp-pwds-same.png`, the encoded and decoded password values are covered with solid REDACTED boxes.
 
 ## Appendix G — Glossary
 
