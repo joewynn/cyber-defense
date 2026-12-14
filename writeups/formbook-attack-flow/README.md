@@ -52,19 +52,17 @@ R1-08 needs **both** branches. Patching or removing Equation Editor (`EQNEDT32.E
 | File | What it is | Who it is for |
 | :--- | :--- | :--- |
 | `FormBook_Malware_Spread_via_Phishing_revised.afb` | The attack flow. Open it in the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/builder/) | Everyone; visual overview |
-| `FormBook_ATTACK_TTPs.xlsx` | The same chain as a table: tactic, technique, description, assets/IOCs, dependencies, mapping basis and analyst notes. Also includes an IOC sheet | Hunters and engineers who want to filter, sort or import |
-| `Part1_AttackFlow_Audit.md` | Review notes from an earlier version of the flow (mapping errors, missing steps) | Shows the QA process |
 
 ---
 
 ## How to read the flow
 
-- **Step IDs** (`R1-xx`, `R2-xx`) match the spreadsheet rows. `R1` comes from Part I (delivery to first injection) and `R2` from Part II (evasion, collection, C2). Part II continues from R1-15.
+- **Step IDs** (`R1-xx`, `R2-xx`) prefix each action's name in the flow. `R1` comes from Part I (delivery to first injection) and `R2` from Part II (evasion, collection, C2). Part II continues from R1-15.
 - **Arrows** mean "enables" or "leads to". An arrow from an action to an asset means the action creates, uses or touches that asset.
 - **AND operators** mean every incoming branch must succeed.
 - **Confidence** is shown on every action:
   - *Very Probable* (34 actions): the behaviour is described directly in the source report.
-  - *Probable* (13 actions): the behaviour or its ATT&CK mapping is the analyst's inference, for example Heaven's Gate → T1106 (ATT&CK has no dedicated technique for it), or the 64-domain C2 list → T1008 Fallback Channels. The reasoning is in the spreadsheet's *Analyst note* column.
+  - *Probable* (13 actions): the behaviour or its ATT&CK mapping is the analyst's inference, for example Heaven's Gate → T1106 (ATT&CK has no dedicated technique for it), or the 64-domain C2 list → T1008 Fallback Channels. The reasoning is recorded in each action's description in the flow.
 - **Notes** record mapping debates and long IOC lists, for example why `<w:altChunk>` was mapped to T1204.002 rather than T1221.
 
 Neither source report gives ATT&CK IDs, so every mapping in this artifact is an analyst decision. The confidence ratings say how firm each one is.
@@ -104,7 +102,7 @@ This artifact shows:
 - Reading primary threat research closely and turning it into structured ATT&CK data, with every mapping traceable to the source text.
 - Keeping what the report says separate from what the analyst inferred, and saying so through confidence ratings and notes.
 - Modelling dependencies and choke points rather than listing techniques.
-- Iterative QA: an earlier version was audited for wrong tactic IDs (a Mobile tactic, TA0030, and an ICS tactic, TA0103, used on Enterprise techniques), broken edges and missing steps, then corrected. See `Part1_AttackFlow_Audit.md`.
+- Iterative QA: an earlier version was audited for wrong tactic IDs (a Mobile tactic, TA0030, and an ICS tactic, TA0103, used on Enterprise techniques), broken edges and missing steps, then corrected. The audit notes themselves are kept private; the corrections are reflected in the published flow.
 
 ---
 
@@ -129,10 +127,10 @@ This artifact shows:
 
 ## References
 
-- FortiGuard Labs, [*Infostealer Malware FormBook Spread via Phishing Campaign – Part I*:](https://www.fortinet.com/blog/threat-research/infostealer-malware-formbook-spread-via-phishing-campaign-part-i)
-- FortiGuard Labs, *Infostealer Malware FormBook Spread via Phishing Campaign – Part II* (27 May 2025)
-- [MITRE ATT&CK Enterprise:](https://attack.mitre.org/)
-- [MITRE CTID Attack Flow:](https://center-for-threat-informed-defense.github.io/attack-flow/)
-- [CVE-2017-11882:](https://nvd.nist.gov/vuln/detail/CVE-2017-11882)
+- [FortiGuard Labs, *Infostealer Malware FormBook Spread via Phishing Campaign – Part I*](https://www.fortinet.com/blog/threat-research/infostealer-malware-formbook-spread-via-phishing-campaign-part-i)
+- [FortiGuard Labs, *Infostealer Malware FormBook Spread via Phishing Campaign – Part II* (27 May 2025)](https://www.fortinet.com/blog/threat-research/infostealer-malware-formbook-spread-via-phishing-campaign)
+- [MITRE ATT&CK Enterprise](https://attack.mitre.org/)
+- [MITRE CTID Attack Flow](https://center-for-threat-informed-defense.github.io/attack-flow/)
+- [CVE-2017-11882](https://nvd.nist.gov/vuln/detail/CVE-2017-11882)
 
-Author: Joseph Wynn
+_Author: Joseph Wynn_
